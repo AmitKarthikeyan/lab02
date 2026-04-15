@@ -12,7 +12,7 @@ funct = pyrtl.WireVector(bitwidth=6, name='funct')
 rs_data = pyrtl.WireVector(bitwidth=32, name='rs_data')
 rt_data = pyrtl.WireVector(bitwidth=32, name='rt_data')
 
-alu_result = pyrtl.WireVector(bitwidth=32, name='alu_result')
+alu_out = pyrtl.WireVector(bitwidth=32, name='alu_out')
 rf_write_enable = pyrtl.WireVector(bitwidth=1, name='rf_write_enable')
 
 rf = pyrtl.MemBlock(bitwidth=32, addrwidth=5, name='rf', max_read_ports=2, max_write_ports=1)
@@ -32,32 +32,32 @@ with pyrtl.conditional_assignment:
     with op == 0:
         rf_write_enable |= 1
         with funct == 32:
-            alu_result |= rs_data + rt_data
+            alu_out |= rs_data + rt_data
         with funct == 34:
-            alu_result |= rs_data - rt_data
+            alu_out |= rs_data - rt_data
         with funct == 36:
-            alu_result |= rs_data & rt_data
+            alu_out |= rs_data & rt_data
         with funct == 37:
-            alu_result |= rs_data | rt_data
+            alu_out |= rs_data | rt_data
         with funct == 38:
-            alu_result |= rs_data ^ rt_data
+            alu_out |= rs_data ^ rt_data
         with funct == 0:
-            alu_result |= pyrtl.shift_left_logical(rt_data, shamt)
+            alu_out |= pyrtl.shift_left_logical(rt_data, shamt)
         with funct == 2:
-            alu_result |= pyrtl.shift_right_logical(rt_data, shamt)
+            alu_out |= pyrtl.shift_right_logical(rt_data, shamt)
         with funct == 3:
-            alu_result |= pyrtl.shift_right_arithmetic(rt_data, shamt)
+            alu_out |= pyrtl.shift_right_arithmetic(rt_data, shamt)
 
         with funct == 42:
-            alu_result |= pyrtl.select(rs_data < rt_data, pyrtl.Const(1, bitwidth=32), pyrtl.Const(0, bitwidth=32))
+            alu_out |= pyrtl.select(rs_data < rt_data, pyrtl.Const(1, bitwidth=32), pyrtl.Const(0, bitwidth=32))
 
         with pyrtl.otherwise:
-            alu_result |= 0
+            alu_out |= 0
 
     with pyrtl.otherwise:
         rf_write_enable |= 0
-        alu_result |= 0
+        alu_out |= 0
 
 ### WRITEBACK ###
 
-rf[rd] <<= pyrtl.MemBlock.EnabledWrite(alu_result, rf_write_enable & (rd != 0))
+rf[rd] <<= pyrtl.MemBlock.EnabledWrite(alu_out, rf_write_enable & (rd != 0))
