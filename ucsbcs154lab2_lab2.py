@@ -42,9 +42,9 @@ with pyrtl.conditional_assignment:
         with funct == 38:
             alu_result |= rs_data ^ rt_data
         with funct == 0:
-            alu_result |= rt_data << shamt
+            alu_result |= pyrtl.shift_left_logical(rt_data, shamt)
         with funct == 2:
-            alu_result |= rt_data >> shamt
+            alu_result |= pyrtl.shift_right_logical(rt_data, shamt)
         with funct == 3:
             alu_result |= pyrtl.shift_right_arithmetic(rt_data, shamt)
 
