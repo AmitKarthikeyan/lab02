@@ -49,7 +49,11 @@ with pyrtl.conditional_assignment:
             alu_out |= pyrtl.shift_right_arithmetic(rt_data, shamt)
 
         with funct == 42:
-            alu_out |= pyrtl.select(rs_data < rt_data, pyrtl.Const(1, bitwidth=32), pyrtl.Const(0, bitwidth=32))
+            alu_out |= pyrtl.select(
+                pyrtl.signed_lt(rs_data, rt_data),
+                pyrtl.Const(1, bitwidth=32),
+                pyrtl.Const(0, bitwidth=32)
+            )
 
         with pyrtl.otherwise:
             alu_out |= 0
